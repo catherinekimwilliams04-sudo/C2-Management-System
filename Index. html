@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COP Tema C2 Revival - Member Care</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#f6f0ff;color:#222}
+header{background:linear-gradient(135deg,#4a00e0,#8e2de2);color:#fff;padding:28px 18px;text-align:center;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:22px}
+header p{opacity:.9;margin:8px 0 0}
+.wrap{max-width:520px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.card h3{margin:0 0 6px}
+.card p{margin:0;color:#666;font-size:14px}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;color:#fff}
+.purple{background:#6a0dad}.blue{background:#2563eb}.orange{background:#f59e0b}.green{background:#16a34a}.dark{background:#111827}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;font-size:15px}
+.hidden{display:none}
+.top{display:flex;justify-content:space-between;align-items:center}
+.badge{background:#fef3c7;color:#92400e;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+</style>
+</head>
+<body>
+<header>
+<h1>⛪ COP Tema C2 Revival Assembly</h1>
+<p>We missed you. Let us pray with you.</p>
+</header>
+<div class="wrap">
+
+<!-- HOME -->
+<div id="home">
+<div class="card"><h3>How can we help you today?</h3><p>Tap one option. It takes less than 1 minute.</p></div>
+<button class="btn purple" onclick="show('absent')">😔 1. I Was Absent</button>
+<button class="btn blue" onclick="show('prayer')">🙏 2. Prayer Request</button>
+<button class="btn orange" onclick="show('help')">🤝 3. I Need Help</button>
+<button class="btn green" onclick="show('feedback')">💬 4. Give Feedback</button>
+<button class="btn dark" onclick="show('admin')">🔐 Admin Dashboard</button>
+<p style="text-align:center;color:#888;font-size:13px">Church of Pentecost • Tema Community 2 • Revival Assembly</p>
+</div>
+
+<!-- ABSENT -->
+<div id="absent" class="hidden">
+<div class="card"><h3>I Was Absent</h3><p>We missed you in service.</p>
+<input id="a-name" placeholder="Your full name">
+<select id="a-reason"><option>Sick</option><option>Work / Travel</option><option>Family Issue</option><option>Other</option></select>
+<input id="a-area" placeholder="Your District / Area">
+<button class="btn purple" onclick="save('Absent','a-name')">Submit</button>
+<button class="btn dark" onclick="show('home')">← Back</button></div>
+</div>
+
+<!-- PRAYER -->
+<div id="prayer" class="hidden">
+<div class="card"><h3>Prayer Request</h3>
+<input id="p-name" placeholder="Your name (or type ANON)">
+<select id="p-cat"><option>Health</option><option>Job / Finance</option><option>Family / Marriage</option><option>School / Exams</option><option>Other</option></select>
+<textarea id="p-msg" rows="3" placeholder="Type your prayer request briefly..."></textarea>
+<button class="btn blue" onclick="save('Prayer','p-name')">Send Prayer Request</button>
+<button class="btn dark" onclick="show('home')">← Back</button></div>
+</div>
+
+<!-- HELP -->
+<div id="help" class="hidden">
+<div class="card"><h3>I Need Help</h3>
+<input id="h-name" placeholder="Your name + location">
+<select id="h-type"><option>Visit Me</option><option>Talk to Pastor / Elder</option><option>Counselling</option><option>Financial Support</option></select>
+<textarea id="h-msg" rows="2" placeholder="Briefly explain..."></textarea>
+<button class="btn orange" onclick="save('Help','h-name')">Request Help</button>
+<button class="btn dark" onclick="show('home')">← Back</button></div>
+</div>
+
+<!-- FEEDBACK -->
+<div id="feedback" class="hidden">
+<div class="card"><h3>Give Feedback</h3>
+<input id="f-name" placeholder="Your name (optional)">
+<textarea id="f-msg" rows="3" placeholder="Your feedback / suggestion..."></textarea>
+<button class="btn green" onclick="save('Feedback','f-name')">Send Feedback</button>
+<button class="btn dark" onclick="show('home')">← Back</button></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+<div class="card"><div class="top"><h3>Admin Dashboard</h3><span class="badge" id="count">0 reports</span></div>
+<p>Pastor / Elder / Secretary view</p></div>
+<div class="card"><div id="list"><p>No reports yet.</p></div></div>
+<button class="btn dark" onclick="show('home')">← Back to Home</button>
+<button class="btn" style="background:#dc2626" onclick="clearAll()">Clear All</button>
+</div>
+
+<div id="done" class="hidden">
+<div class="card" style="text-align:center"><h3>✅ Thank You!</h3><p>Received. Our team will pray for you and follow up.<br>God bless you.</p>
+<button class="btn purple" onclick="show('home')">Done</button></div>
+</div>
+
+</div>
+<script>
+function show(id){
+['home','absent','prayer','help','feedback','admin','done'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='admin') render();
+window.scrollTo(0,0);
+}
+function save(type,nameId){
+let name=document.getElementById(nameId).value||'Anonymous';
+let all=JSON.parse(localStorage.getItem('c2')||'[]');
+all.unshift({type,name,date:new Date().toLocaleString()});
+localStorage.setItem('c2',JSON.stringify(all));
+show('done');
+}
+function render(){
+let all=JSON.parse(localStorage.getItem('c2')||'[]');
+document.getElementById('count').innerText=all.length+' reports';
+document.getElementById('list').innerHTML=all.length?'<table><tr><th>Type</th><th>Name</th><th>Date</th></tr>'+all.map(r=>`<tr><td>${r.type}</td><td>${r.name}</td><td>${r.date}</td></tr>`).join('')+'</table>':'<p>No reports yet.</p>';
+}
+function clearAll(){localStorage.removeItem('c2');render();}
+</script>
+</body>
+</html>
